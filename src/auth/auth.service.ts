@@ -1,4 +1,4 @@
-import {  ConflictException,  Injectable,  UnauthorizedException,} from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User, UserRole } from './entities/auth.entity.js';
 import { Repository } from 'typeorm';
@@ -13,7 +13,7 @@ export class AuthService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
-  ) {}
+  ) { }
 
   async register(registerAuthDto: RegisterAuthDto) {
     const existingUser = await this.usersRepository.findOne({
@@ -34,6 +34,7 @@ export class AuthService {
       password: hashedPassword,
       role: UserRole.User,
     });
+
 
     const savedUser = await this.usersRepository.save(newlyCreatedUser);
 
@@ -80,10 +81,7 @@ export class AuthService {
       where: { email: loginAuthDto.email },
     });
 
-    if (
-      !user ||
-      !(await this.verifyPassword(loginAuthDto.password, user.password))
-    ) {
+    if (!user || !(await this.verifyPassword(loginAuthDto.password, user.password))) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -95,6 +93,24 @@ export class AuthService {
       user: result,
       ...tokens,
     };
+  }
+
+  async refreshToken(refreshToken: string) {
+    try {
+      const payload = this.jwtService.verify(refreshToken, { secret: "refresh_secret" })
+      const user = await this.usersRepository.findOne({
+        where: { id: payload.sub }
+      })
+      if (!user) {
+        throw new UnauthorizedException('Invalid Token')
+      }
+      const accessToken = this.generateAccessToken(user);
+      return { accessToken }
+    } catch (e) {
+      throw new UnauthorizedException('Invalid Token')
+
+    }
+
   }
 
   private async hashPassword(password: string): Promise<string> {
