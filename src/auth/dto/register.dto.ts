@@ -11,6 +11,6 @@ export class RegisterAuthDto {
     name: string;
 
     @IsNotEmpty({ message: 'Password is required' })
-    @MinLength(8, { message: 'Name must be atleast 8 characters long ' })
+    @MinLength(8, { message: 'Password must be atleast 8 characters long ' })
     password: string
 }
