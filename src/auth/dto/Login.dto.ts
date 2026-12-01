@@ -5,6 +5,6 @@ export class LoginAuthDto {
     email: string;
 
     @IsNotEmpty({message:'Password is required'})  
-     @MinLength(8,{message: 'Name must be atleast 8 characters long '})  
-     password: string
+    @MinLength(8,{message: 'Password must be atleast 8 characters long '})  
+    password: string;
 }
