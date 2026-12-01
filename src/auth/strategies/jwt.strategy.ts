@@ -15,7 +15,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     async validate (payload:any){
         try {
-            const user = this.authService
+            const user = this.authService.getUserById(payload.sub)
             
         } catch (error) {
             throw new UnauthorizedException('Invalid Token')
