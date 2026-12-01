@@ -1,0 +1,24 @@
+import { PassportStrategy } from "@nestjs/passport";
+import { ExtractJwt, Strategy } from "passport-jwt";
+import { AuthService } from "../auth.service.js";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+    constructor(private authService: AuthService) {
+        super({
+            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            ignoreExpiration: false,
+            secretOrKey: 'jwt_secret'
+        })
+    }
+
+    async validate (payload:any){
+        try {
+            const user = this.authService
+            
+        } catch (error) {
+            throw new UnauthorizedException('Invalid Token')
+        }
+    }
+}
