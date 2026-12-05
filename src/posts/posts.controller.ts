@@ -21,11 +21,12 @@ export class PostsController {
   findOne(@Param('id', ParseIntPipe, PostExistsPipe) id: number): Promise<PostEntity> {
     return this.postsService.findOne(id)
   }
-
+ 
+  @UseGuards(JwtAuthGuard)
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() createPostData: CreatePostDto,): Promise<PostEntity> {
-    return this.postsService.create(createPostData)
+  async create(@Body() createPostData: CreatePostDto, @CurrentUser() user:any): Promise<PostEntity> {
+    return this.postsService.create(createPostData, user)
   }
   
   @UseGuards(JwtAuthGuard)
