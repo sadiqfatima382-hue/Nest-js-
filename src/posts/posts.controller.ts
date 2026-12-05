@@ -1,10 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe, HttpCode, HttpStatus, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe, HttpCode, HttpStatus, Put, UseGuards } from '@nestjs/common';
 import { PostsService } from './posts.service.js';
 import type { Post as PostInterface } from './interfaces/post.interface.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { PostExistsPipe } from './pipes/post.pipes.js';
 import { Post as PostEntity } from './entities/post.entity.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { CurrentUser } from '../auth/decorators/user.decorators.js';
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) { }
@@ -25,10 +27,11 @@ export class PostsController {
   async create(@Body() createPostData: CreatePostDto,): Promise<PostEntity> {
     return this.postsService.create(createPostData)
   }
-
+  
+  @UseGuards(JwtAuthGuard)
   @Put(':id')
-  async update(@Param('id', ParseIntPipe, PostExistsPipe) id: number, @Body() updatePostData: UpdatePostDto): Promise<PostEntity> {
-    return this.postsService.update(id, updatePostData);
+  async update(@Param('id', ParseIntPipe, PostExistsPipe) id: number, @Body() updatePostData: UpdatePostDto, @CurrentUser() user:any ): Promise<PostEntity> {
+    return this.postsService.update(id, updatePostData, user);
   }
 
   @Delete(':id')
