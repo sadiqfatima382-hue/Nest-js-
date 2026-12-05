@@ -7,6 +7,9 @@ import { Post as PostEntity } from './entities/post.entity.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../auth/decorators/user.decorators.js';
+import { Roles } from '../auth/decorators/roles.decorators.js';
+import { UserRole } from '../auth/entities/auth.entity.js';
+import { RolesGuard } from '../auth/guards/roles-guard.js';
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) { }
@@ -35,6 +38,8 @@ export class PostsController {
     return this.postsService.update(id, updatePostData, user);
   }
 
+  @Roles(UserRole.Admin)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', ParseIntPipe, PostExistsPipe) id: number): Promise<void> {
