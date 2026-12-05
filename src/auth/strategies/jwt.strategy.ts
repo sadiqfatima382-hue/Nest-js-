@@ -2,6 +2,7 @@ import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { AuthService } from "../auth.service.js";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { emit } from "process";
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -15,8 +16,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     async validate (payload:any){
         try {
-            const user = this.authService.getUserById(payload.sub)
-            return{...user, role:payload.role,}
+            const user = await this.authService.getUserById(payload.sub)
+            return{
+             id: user.id,
+             role: user.role,
+             email: user.email,
+             name : user.name
+                  
+            }
             
         } catch (error) {
             throw new UnauthorizedException('Invalid Token')

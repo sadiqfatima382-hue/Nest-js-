@@ -12,10 +12,10 @@ export class CreatePostDto {
     @MinLength(5,{message: 'Content must be atleast 5 characters long '})
     content : string
 
-    @IsNotEmpty({message : "Author is required"})
-    @IsString({message: ' Author must be a string'})
-    @MinLength(2,{message: 'Author must be atleast 2 characters long '})
-    @MaxLength(20,{message:'Author can not exceed 20 characters'})
-    authorName : string
+    // @IsNotEmpty({message : "Author is required"})
+    // @IsString({message: ' Author must be a string'})
+    // @MinLength(2,{message: 'Author must be atleast 2 characters long '})
+    // @MaxLength(20,{message:'Author can not exceed 20 characters'})
+    // authorName : string
 }
  
