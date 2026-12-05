@@ -1,10 +1,10 @@
-import { Injectable, NotFoundException, } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Post } from './entities/post.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
-import { User } from '../auth/entities/auth.entity.js';
+import { User, UserRole } from '../auth/entities/auth.entity.js';
 
 @Injectable()
 export class PostsService {
@@ -41,17 +41,17 @@ export class PostsService {
     private postsRepository: Repository<Post>
   ) { }
   async findAll(): Promise<Post[]> {
-    return this.postsRepository.find({relations:{authorName:true}});
+    return this.postsRepository.find({ relations: { authorName: true } });
   }
 
   async findOne(id: number): Promise<Post> {
-    const singlePost = await this.postsRepository.findOne({ where: {id}, relations:{authorName:true} });
+    const singlePost = await this.postsRepository.findOne({ where: { id }, relations: { authorName: true } });
     if (!singlePost) {
       throw new NotFoundException(`Post with id ${id} is not found`)
     }
     return singlePost
   }
-  async create(createPostData: CreatePostDto, authorName:User): Promise<Post> {
+  async create(createPostData: CreatePostDto, authorName: User): Promise<Post> {
     const newPost = this.postsRepository.create({
       title: createPostData.title,
       content: createPostData.content,
@@ -60,15 +60,19 @@ export class PostsService {
     return this.postsRepository.save(newPost);
   }
 
-  async update(id: number, updatePostData: UpdatePostDto): Promise<Post> {
+  async update(id: number, updatePostData: UpdatePostDto, user: User): Promise<Post> {
     const updatedPost = await this.findOne(id);
+    if (updatedPost.authorName.id !== user.id && user.role !== UserRole.Admin) 
+      { throw new ForbiddenException('You can only update your own posts') }
+
     if (updatePostData.title) {
       updatedPost.title = updatePostData.title
     }
+
     if (updatePostData.content) {
       updatedPost.content = updatePostData.content
     }
-    
+
     return this.postsRepository.save(updatedPost)
   }
 
