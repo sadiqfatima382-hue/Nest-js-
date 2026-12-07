@@ -13,10 +13,11 @@ import { TypeOrmModule } from '@nestjs/typeorm'
 import { Post } from './posts/entities/post.entity.js';
 import { AuthModule } from './auth/auth.module.js';
 import { User } from './auth/entities/auth.entity.js';
+import { ThrottlerModule } from '@nestjs/throttler';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
-  imports: [
+    imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       // validationSchema:joi.object({App_Name: joi.string().default("defaultApp")})
@@ -27,6 +28,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'nest-js',
     }),
+
+    ThrottlerModule.forRoot([
+      {
+        ttl:60000,
+        limit:5,
+      }
+    ]),
 
     TypeOrmModule.forRoot({
       type: 'postgres',
@@ -39,7 +47,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       synchronize: true,
 
     }),
-    UserModule, ProductModule, PostsModule, AuthModule,
+    UserModule, 
+    ProductModule, 
+    PostsModule,
+    AuthModule,
 
   ],
   controllers: [AppController],
