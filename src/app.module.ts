@@ -14,6 +14,7 @@ import { Post } from './posts/entities/post.entity.js';
 import { AuthModule } from './auth/auth.module.js';
 import { User } from './auth/entities/auth.entity.js';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { CacheModule } from '@nestjs/cache-manager';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -35,6 +36,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         limit:5,
       }
     ]),
+
+    CacheModule.register({
+      isGlobal:true,
+      ttl:30000,
+      max:100
+    }),
 
     TypeOrmModule.forRoot({
       type: 'postgres',
