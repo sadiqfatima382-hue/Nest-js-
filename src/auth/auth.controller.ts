@@ -7,6 +7,7 @@ import { CurrentUser } from "./decorators/user.decorators.js";
 import { UserRole } from "./entities/auth.entity.js";
 import { Roles } from "./decorators/roles.decorators.js";
 import { RolesGuard } from "./guards/roles-guard.js";
+import { LoginThrottlerGuard } from "./guards/login-throttler.js";
 
 @Controller('auth')
 export class AuthController{
@@ -16,7 +17,8 @@ export class AuthController{
     register(@Body() registerAuthDto:RegisterAuthDto){
         return this.authService.register(registerAuthDto)
     }
-
+    
+    @UseGuards(LoginThrottlerGuard)
     @Post('login')
     login(@Body() loginAuthDto:LoginAuthDto){
         return this.authService.login(loginAuthDto)
