@@ -1,11 +1,12 @@
-import { ForbiddenException, Injectable, NotFoundException, } from '@nestjs/common';
+import { ForbiddenException, Injectable,Inject, NotFoundException, } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Post } from './entities/post.entity.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { UpdatePostDto } from './dto/update-post.dto.js';
 import { User, UserRole } from '../auth/entities/auth.entity.js';
-
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from '@nestjs/cache-manager';
 @Injectable()
 export class PostsService {
   private posts: Post[] = [
@@ -36,9 +37,12 @@ export class PostsService {
     //   updatedDate: new Date(),
     // }
   ];
+   
+  private postListcacheKeys: Set <string>= new Set();
   constructor(
     @InjectRepository(Post)
-    private postsRepository: Repository<Post>
+    private postsRepository: Repository<Post>,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) { }
   async findAll(): Promise<Post[]> {
     return this.postsRepository.find({ relations: { authorName: true } });
