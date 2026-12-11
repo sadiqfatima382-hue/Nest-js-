@@ -59,10 +59,10 @@ export class PostsService {
     const getCachedData = await this.cacheManager.get<PaginatedResponse<Post>>(cacheKey);
 
     if (getCachedData) {
-      console.log(`Cache Hit -------> Returning Post From Cache ${cacheKey}`);
+      console.log(`Cache Hit -------> Returning Post List From Cache ${cacheKey}`);
       return getCachedData
     }
-    console.log(`cache Miss --------> Returning Posts From Database`);
+    console.log(`cache Miss --------> Returning Posts List From Database`);
 
     const { page = 1, limit = 10, title } = query
     const skip = (page - 1) * limit
@@ -94,10 +94,22 @@ export class PostsService {
   }
 
   async findOne(id: number): Promise<Post> {
+
+    const cacheKey = `post_${id}`
+    const cachedPost = await this.cacheManager.get<Post>(cacheKey)
+    if (cachedPost) {
+      console.log(`Cache Hit -------> Returning Post From Cache ${cacheKey}`);
+      return cachedPost
+    }
+    console.log(`cache Miss --------> Returning Posts From Database`);
+
+
     const singlePost = await this.postsRepository.findOne({ where: { id }, relations: { authorName: true } });
     if (!singlePost) {
       throw new NotFoundException(`Post with id ${id} is not found`)
     }
+     await this.cacheManager.set(cacheKey, singlePost, 300000);
+
     return singlePost
   }
   async create(createPostData: CreatePostDto, authorName: User): Promise<Post> {
