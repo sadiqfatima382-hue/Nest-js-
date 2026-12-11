@@ -118,6 +118,8 @@ export class PostsService {
       content: createPostData.content,
       authorName
     })
+
+     await this.invalidatedAllcaches()
     return this.postsRepository.save(newPost);
   }
 
@@ -133,11 +135,30 @@ export class PostsService {
       updatedPost.content = updatePostData.content
     }
 
-    return this.postsRepository.save(updatedPost)
+    const findUpdatedPosts= await this.postsRepository.save(updatedPost)
+
+    await this.cacheManager.del(`post_${id}`)
+
+    await this.invalidatedAllcaches()
+
+    return findUpdatedPosts
   }
 
   async remove(id: number): Promise<void> {
     const deletedPost = await this.findOne(id)
     await this.postsRepository.remove(deletedPost)
+
+    await this.cacheManager.del(`post_${id}`)
+
+    await this.invalidatedAllcaches()
+  }
+  private async invalidatedAllcaches(): Promise<void>{
+    console.log(`Invalidating ${this.postListcacheKeys.size} list cache entries`);
+
+    for (const key of this.postListcacheKeys){
+      await this.cacheManager.del(key)
+    }
+    this.postListcacheKeys.clear()
+    
   }
 }
