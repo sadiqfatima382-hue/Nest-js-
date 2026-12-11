@@ -10,13 +10,15 @@ import { CurrentUser } from '../auth/decorators/user.decorators.js';
 import { Roles } from '../auth/decorators/roles.decorators.js';
 import { UserRole } from '../auth/entities/auth.entity.js';
 import { RolesGuard } from '../auth/guards/roles-guard.js';
+import { findPostdQueryDto } from './dto/find-posts-query.dto.js';
+import { PaginatedResponse } from '../pagination/interfaces/paginated-response.js';
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) { }
 
   @Get()
-  async findAll(): Promise<PostEntity[]> {
-    return this.postsService.findAll()
+  async findAll(@Query()query:findPostdQueryDto): Promise<PaginatedResponse<PostEntity>> {
+    return this.postsService.findAll(query)
   }
 
 
