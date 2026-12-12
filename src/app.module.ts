@@ -15,6 +15,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { User } from './auth/entities/auth.entity.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
+import { FileUploadModule } from './file-upload/file-upload.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -58,6 +59,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProductModule, 
     PostsModule,
     AuthModule,
+    FileUploadModule,
 
   ],
   controllers: [AppController],
