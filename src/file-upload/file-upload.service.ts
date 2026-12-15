@@ -1,4 +1,27 @@
 import { Injectable } from '@nestjs/common';
-
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { File } from './entities/file.entity.js';
+import { CloudinaryService } from './cloudinary/cloudinary.service.js';
+import { User } from '../auth/entities/auth.entity.js';
 @Injectable()
-export class FileUploadService {}
+export class FileUploadService {
+    constructor(
+        @InjectRepository(File)
+        private readonly fileRepository: Repository<File>,
+        private readonly cloudinaryService: CloudinaryService
+    ){}
+
+    async uploadFile(file: Express.Multer.File, description: string | undefined, user: User)
+    : Promise<File> {
+        const cloudinaryResponse =  await this.cloudinaryService.uploadFile(file);
+
+        const newlyCreatedFile = this.fileRepository.create({
+            originalName: file.originalname,
+            mimeType: file.mimetype,
+            size: file.size,
+            publicId: cloudinaryResponse?.public_id,
+        })
+
+    }
+}
