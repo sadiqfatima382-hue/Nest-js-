@@ -17,4 +17,8 @@ export class CloudinaryService{
             })
         })
     }
+
+    async deleteFile(publicId: string): Promise<any>{
+        return this.cloudinary.uploader.destroy(publicId)
+    }
 }
