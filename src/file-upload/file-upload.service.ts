@@ -21,7 +21,10 @@ export class FileUploadService {
             mimeType: file.mimetype,
             size: file.size,
             publicId: cloudinaryResponse?.public_id,
+            url: cloudinaryResponse?.secure_url,
+            description,
+            uploader: user
         })
-
+        return this.fileRepository.save(newlyCreatedFile)
     }
 }
