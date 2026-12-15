@@ -40,7 +40,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
     CacheModule.register({
       isGlobal:true,
-      ttl:30000,
+      ttl:30000,// 30000 in milliseconds
       max:100
     }),
 
