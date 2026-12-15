@@ -51,7 +51,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       username: 'postgres',
       password: 'post',
       database: 'nest-js',
-      entities: [Post, User],
+      entities: [Post, User, File],
       synchronize: true,
 
     }),
