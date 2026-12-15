@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { File } from './entities/file.entity.js';
@@ -10,11 +10,11 @@ export class FileUploadService {
         @InjectRepository(File)
         private readonly fileRepository: Repository<File>,
         private readonly cloudinaryService: CloudinaryService
-    ){}
+    ) { }
 
     async uploadFile(file: Express.Multer.File, description: string | undefined, user: User)
-    : Promise<File> {
-        const cloudinaryResponse =  await this.cloudinaryService.uploadFile(file);
+        : Promise<File> {
+        const cloudinaryResponse = await this.cloudinaryService.uploadFile(file);
 
         const newlyCreatedFile = this.fileRepository.create({
             originalName: file.originalname,
@@ -28,10 +28,23 @@ export class FileUploadService {
         return this.fileRepository.save(newlyCreatedFile)
     }
 
-    async findAll(): Promise<File[]>{
+    async findAll(): Promise<File[]> {
         return this.fileRepository.find({
-            relations:{uploader: true},
-            order: {createdAt : 'DESC'}
+            relations: { uploader: true },
+            order: { createdAt: 'DESC' }
         })
+    }
+
+    async remove(id: string): Promise<void> {
+        const fileToBeDeleted = await this.fileRepository.findOne({
+            where: { id }
+        })
+
+        if (!fileToBeDeleted) {
+            throw new NotFoundException(`File with ID ${id} not found!`)
+        }
+        await this.cloudinaryService.deleteFile(fileToBeDeleted.publicId);
+
+        await this.fileRepository.remove(fileToBeDeleted);
     }
 }
