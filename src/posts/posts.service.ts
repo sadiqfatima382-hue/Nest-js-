@@ -108,7 +108,7 @@ export class PostsService {
     if (!singlePost) {
       throw new NotFoundException(`Post with id ${id} is not found`)
     }
-     await this.cacheManager.set(cacheKey, singlePost, 300000);
+    await this.cacheManager.set(cacheKey, singlePost, 300000);
 
     return singlePost
   }
@@ -119,7 +119,7 @@ export class PostsService {
       authorName
     })
 
-     await this.invalidatedAllcaches()
+    await this.invalidatedAllcaches()
     return this.postsRepository.save(newPost);
   }
 
@@ -135,7 +135,7 @@ export class PostsService {
       updatedPost.content = updatePostData.content
     }
 
-    const findUpdatedPosts= await this.postsRepository.save(updatedPost)
+    const findUpdatedPosts = await this.postsRepository.save(updatedPost)
 
     await this.cacheManager.del(`post_${id}`)
 
@@ -152,13 +152,13 @@ export class PostsService {
 
     await this.invalidatedAllcaches()
   }
-  private async invalidatedAllcaches(): Promise<void>{
+  private async invalidatedAllcaches(): Promise<void> {
     console.log(`Invalidating ${this.postListcacheKeys.size} list cache entries`);
 
-    for (const key of this.postListcacheKeys){
+    for (const key of this.postListcacheKeys) {
       await this.cacheManager.del(key)
     }
     this.postListcacheKeys.clear()
-    
+
   }
 }
