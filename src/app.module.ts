@@ -16,6 +16,7 @@ import { User } from './auth/entities/auth.entity.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
 import { FileUploadModule } from './file-upload/file-upload.module.js';
+import { File } from './file-upload/entities/file.entity.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
