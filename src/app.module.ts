@@ -17,6 +17,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { CacheModule } from '@nestjs/cache-manager';
 import { FileUploadModule } from './file-upload/file-upload.module.js';
 import { File } from './file-upload/entities/file.entity.js';
+import { EventsModule } from './events/events.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -61,6 +62,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PostsModule,
     AuthModule,
     FileUploadModule,
+    EventsModule,
 
   ],
   controllers: [AppController],
