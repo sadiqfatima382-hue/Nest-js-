@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException, Inject} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User, UserRole } from './entities/auth.entity.js';
 import { Repository } from 'typeorm';
@@ -6,7 +6,7 @@ import { RegisterAuthDto } from './dto/register.dto.js';
 import { LoginAuthDto } from './dto/Login.dto.js';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import type { EventsService} from '../events/events.service.js';
+import { EventsService} from '../events/events.service.js';
 
 @Injectable()
 export class AuthService {
@@ -14,7 +14,9 @@ export class AuthService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
-    private readonly userEventService: EventsService 
+    // private readonly eventsService: EventsService 
+     @Inject(EventsService)
+  private readonly eventsService: EventsService,
   ) { }
 
   async register(registerAuthDto: RegisterAuthDto) {
@@ -40,7 +42,7 @@ export class AuthService {
 
     const savedUser = await this.usersRepository.save(newlyCreatedUser);
 
-    this.userEventService.emitUserRegistered(newlyCreatedUser);
+    this.eventsService.emitUserRegistered(newlyCreatedUser);
 
     const { password, ...result } = savedUser;
 
