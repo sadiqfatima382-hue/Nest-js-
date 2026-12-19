@@ -26,6 +26,6 @@ export class EventsService {
             },
             timeStamp: new Date()
         }
-        this.eventEmitter.emit('user.registered')
+        this.eventEmitter.emit('user.registered', userRegisterEventData)
     }
 }
