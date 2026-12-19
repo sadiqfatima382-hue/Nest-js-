@@ -6,6 +6,7 @@ import { RegisterAuthDto } from './dto/register.dto.js';
 import { LoginAuthDto } from './dto/Login.dto.js';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import type { EventsService} from '../events/events.service.js';
 
 @Injectable()
 export class AuthService {
@@ -13,6 +14,7 @@ export class AuthService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
+    private readonly userEventService: EventsService 
   ) { }
 
   async register(registerAuthDto: RegisterAuthDto) {
@@ -37,6 +39,8 @@ export class AuthService {
 
 
     const savedUser = await this.usersRepository.save(newlyCreatedUser);
+
+    this.userEventService.emitUserRegistered(newlyCreatedUser);
 
     const { password, ...result } = savedUser;
 
