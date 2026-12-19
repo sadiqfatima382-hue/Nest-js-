@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import { EventsController } from './events.controller.js';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { UserRegisterListener } from './listeners/user-registered.listener.js';
 
 @Module({
   imports:[EventEmitterModule.forRoot ({
@@ -11,7 +12,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     verboseMemoryLeak:true
   })],
   controllers: [EventsController],
-  providers: [EventsService],
+  providers: [EventsService, UserRegisterListener],
   exports:[EventsService]
 })
 export class EventsModule {}
