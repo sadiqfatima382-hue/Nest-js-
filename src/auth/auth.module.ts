@@ -7,8 +7,9 @@ import { PassportModule } from '@nestjs/passport'
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { RolesGuard } from './guards/roles-guard.js';
+import { EventsModule } from '../events/events.module.js';
 @Module({
-  imports : [TypeOrmModule.forFeature([User]), PassportModule, JwtModule.register({})],
+  imports : [TypeOrmModule.forFeature([User]), PassportModule, JwtModule.register({}), EventsModule],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, RolesGuard],
   exports:[AuthService, RolesGuard]
